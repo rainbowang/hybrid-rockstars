@@ -110,9 +110,31 @@ nav.tabs button.on{background:var(--txt);color:#0a0a0a;font-weight:700}
 .day.done{background:linear-gradient(165deg,rgba(214,255,61,.09),transparent 70%);border-color:rgba(214,255,61,.35)}
 .day .dn{font-size:9.5px;letter-spacing:.15em;color:var(--dim);font-weight:800}
 .day .dt{font-size:12px;font-weight:700;line-height:1.3;display:flex;align-items:center;gap:6px}
-.day .dd{font-size:10.5px;color:var(--muted);line-height:1.4;margin-top:auto}
-.tick{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--lime);color:#0a0a0a;display:grid;place-items:center;box-shadow:0 0 14px rgba(214,255,61,.5)}
+.day .dd{font-size:10.5px;color:var(--muted);line-height:1.4;margin-top:auto;display:flex;flex-direction:column;gap:4px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dact{display:flex;align-items:center;gap:5px;flex:none}
+.tick{width:17px;height:17px;border-radius:50%;background:var(--lime);color:#0a0a0a;display:grid;place-items:center;box-shadow:0 0 12px rgba(214,255,61,.45)}
 .rest{opacity:.55}
+/* --- drag & drop --- */
+.grip{color:var(--dim);opacity:0;transition:.15s;cursor:grab;padding:1px;border-radius:5px}
+.day:hover .grip,.planrow:hover .grip{opacity:1}
+.grip:hover{color:var(--txt);background:rgba(255,255,255,.07)}
+.grip:active{cursor:grabbing}
+@media(hover:none){.grip{opacity:.55}}
+.day.dragging,.planrow.dragging{opacity:.35}
+.day.over{border-color:var(--cyan)!important;box-shadow:0 0 0 3px rgba(61,220,255,.22)!important;transform:translateY(-3px)}
+.day.armed{border-color:var(--cyan)!important;box-shadow:0 0 0 3px rgba(61,220,255,.28)!important}
+.day.armed::after{content:'Tap another day to swap';position:absolute;left:0;right:0;bottom:0;background:var(--cyan);color:#04222b;font-size:8.5px;font-weight:800;letter-spacing:.04em;text-align:center;padding:3px 2px}
+.sess{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;padding:5px 7px;cursor:grab;transition:.15s;font-size:10px;line-height:1.35}
+.sess:hover{border-color:var(--line2);background:rgba(255,255,255,.09)}
+.sess:active{cursor:grabbing}
+.sess.dragging{opacity:.35}
+.sess b{display:block;font-weight:700;font-size:10.5px}
+.dndhint{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:7px;margin-top:14px}
+.dndhint svg{color:var(--cyan)}
+.planrow{display:grid;grid-template-columns:22px 46px 1fr 1fr;gap:10px;align-items:center;margin-bottom:9px;border-radius:10px}
+.planrow.over{box-shadow:0 0 0 2px var(--cyan)}
+.planrow .pd{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--dim)}
 
 /* ---------- charts ---------- */
 .charts{grid-template-columns:repeat(auto-fit,minmax(436px,1fr))}
@@ -172,8 +194,7 @@ textarea.inp{resize:vertical;min-height:64px}
 .calc div b{display:block;font-size:21px;color:var(--txt);letter-spacing:-.03em;margin-top:6px;text-transform:none;font-weight:800}
 
 /* ---------- plan editor ---------- */
-.planrow{display:grid;grid-template-columns:52px 1fr 1fr;gap:10px;align-items:center;margin-bottom:9px}
-.planrow .pd{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--dim)}
+
 
 /* ---------- misc ---------- */
 .empty{text-align:center;padding:50px 20px;color:var(--dim);font-size:13px}
@@ -205,7 +226,7 @@ ul.tight b{color:var(--txt)}
   .rows-ex,.rows-st{grid-template-columns:1fr 1fr;gap:6px}
   .rowitem{padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:11px;margin-bottom:10px}
   .rhd{display:none}
-  .planrow{grid-template-columns:44px 1fr;gap:8px}
+  .planrow{grid-template-columns:22px 40px 1fr;gap:8px}
   #app{padding:16px 14px 80px}
   .gate-card h1{font-size:33px}
 }
@@ -258,6 +279,7 @@ ul.tight b{color:var(--txt)}
         </div>
       </div>
       <div class="week" id="week"></div>
+      <div class="dndhint" id="wkhint"></div>
     </div>
 
     <div class="grid charts mb14" id="chartgrid"></div>
@@ -287,6 +309,7 @@ ul.tight b{color:var(--txt)}
         <label class="f"><span>Duration (mm:ss)</span><input class="inp mono" id="f-dur" placeholder="42:30"></label>
         <label class="f" id="w-dist"><span>Distance (km)</span><input class="inp mono" id="f-dist" placeholder="8.2" inputmode="decimal"></label>
         <label class="f"><span>Avg HR (bpm)</span><input class="inp mono" id="f-hr" placeholder="152" inputmode="numeric"></label>
+        <label class="f"><span>Max HR (bpm)</span><input class="inp mono" id="f-maxhr" placeholder="178" inputmode="numeric"></label>
         <label class="f"><span>RPE (1–10)</span><input class="inp mono" id="f-rpe" placeholder="7" inputmode="numeric"></label>
         <label class="f" id="w-rounds"><span>Rounds</span><input class="inp mono" id="f-rounds" placeholder="1" inputmode="numeric"></label>
       </div>
@@ -382,10 +405,13 @@ ul.tight b{color:var(--txt)}
       </div>
 
       <div class="card">
-        <h3 style="--ac:var(--mag)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>Race target</h3>
-        <div class="hint">Set your race date to switch on the countdown</div>
-        <label class="f" style="max-width:240px"><span>Race date</span><input class="inp" type="date" id="racedate" onchange="setRace(this.value)"></label>
-        <div id="raceinfo" style="margin-top:16px;font-size:13px;color:var(--muted);line-height:1.6"></div>
+        <h3 style="--ac:var(--mag)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>Goals</h3>
+        <div class="hint">Two clocks running</div>
+        <div class="form-grid" style="max-width:520px">
+          <label class="f"><span>HYROX race day</span><input class="inp" type="date" id="racedate" onchange="setRace(this.value)"></label>
+          <label class="f"><span>Beat Nando by</span><input class="inp" type="date" id="nandodate" onchange="setNando(this.value)"></label>
+        </div>
+        <div id="raceinfo" style="margin-top:18px"></div>
       </div>
     </div>
   </section>
@@ -462,7 +488,10 @@ var P = {
   burpee:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
   wall:'<circle cx="12" cy="16" r="5"/><path d="M12 11V4M9 4h6"/>',
   lunge:'<circle cx="12" cy="4" r="2"/><path d="M12 6v6l-4 9M12 12l4 5v4"/>',
-  bike:'<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM12 17.5V14l-3-3 4-3 2 3h2"/>'
+  bike:'<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM12 17.5V14l-3-3 4-3 2 3h2"/>',
+  finger:'<path d="M10 3.2a2 2 0 0 1 4 0V12h-4V3.2Z"/><path d="M5.6 12h12.8a1.6 1.6 0 0 1 1.6 1.6V19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5.4A1.6 1.6 0 0 1 5.6 12Z"/><path d="M7.6 12v2.2M16.4 12v2.2"/>',
+  grip:'<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>',
+  swap:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6"/>'
 };
 function ic(n,s,extra){ s=s||15; return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'+(extra||"")+'>'+(P[n]||P.dots)+'</svg>'; }
 
@@ -513,22 +542,44 @@ function presetRace(){
   return out;
 }
 
+/* --- Phil's Strava heart-rate zones (max-HR based) --- */
+var HRZ=[
+  {n:"Z1", label:"Recovery",   min:0,   max:124, color:"#64748b"},
+  {n:"Z2", label:"Endurance",  min:125, max:154, color:"#3ddcff"},
+  {n:"Z3", label:"Tempo",      min:155, max:169, color:"#4ade80"},
+  {n:"Z4", label:"Threshold",  min:170, max:184, color:"#ffb43d"},
+  {n:"Z5", label:"Max",        min:185, max:999, color:"#ff4d7e"}
+];
+function zoneOf(hr){ if(!hr) return null; for(var i=0;i<HRZ.length;i++) if(hr<=HRZ[i].max) return HRZ[i]; return HRZ[4]; }
+
 var DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 var DEFAULT_PLAN=[null,"speed_run","hyrox_hiit","upper_lift","long_run","hyrox_hiit","lower_lift"];
 var DAYNOTE=["Office day — walk, mobility, sleep","","","","Office day","",""];
+/* --- Strava back-catalogue, imported 12 Aug 2026 --- */
+var SEED=[{"id":"sv19056989219","date":"2026-04-05","duration":2743,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989224","date":"2026-04-08","duration":2806,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989229","date":"2026-04-11","duration":2318,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989220","date":"2026-04-13","duration":3211,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989218","date":"2026-04-15","duration":2234,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989175","date":"2026-04-18","duration":2941,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989221","date":"2026-04-19","duration":2458,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989180","date":"2026-04-22","duration":2753,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989182","date":"2026-04-26","duration":2974,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989222","date":"2026-04-27","duration":2276,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989225","date":"2026-04-29","duration":2844,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989164","date":"2026-05-01","duration":3582,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989165","date":"2026-05-03","duration":2242,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989226","date":"2026-05-04","duration":2188,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989169","date":"2026-05-08","duration":2752,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989172","date":"2026-05-11","duration":2921,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Lunch Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989173","date":"2026-05-12","duration":2693,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989167","date":"2026-05-15","duration":3370,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989170","date":"2026-05-17","duration":3087,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989171","date":"2026-05-30","duration":2352,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989166","date":"2026-06-01","duration":2080,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989160","date":"2026-06-03","duration":3329,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989093","date":"2026-06-05","duration":2915,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989091","date":"2026-06-07","duration":2194,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989089","date":"2026-06-08","duration":3040,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989094","date":"2026-06-12","duration":3034,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989092","date":"2026-06-14","duration":2077,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989103","date":"2026-06-15","duration":2962,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056988984","date":"2026-06-17","duration":2868,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989127","date":"2026-06-18","duration":1510,"distance":4.01,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056988980","date":"2026-06-19","duration":2620,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989099","date":"2026-06-20","duration":851,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":0},{"id":"sv19056988965","date":"2026-06-20","duration":1959,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989126","date":"2026-06-21","duration":1770,"distance":4.48,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056989088","date":"2026-06-22","duration":2516,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989123","date":"2026-06-23","duration":1774,"distance":4.44,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056988964","date":"2026-06-24","duration":2679,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989119","date":"2026-06-25","duration":1891,"distance":5.04,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19068228475","date":"2026-06-26","duration":3336,"distance":0.0,"hr":137,"rpe":0,"rounds":1,"notes":"Morning Weight Training + Hyrox HIIT \u2014 Road to Hyrox week 2","exercises":[],"stations":[],"type":"full_lift","maxhr":173},{"id":"sv19091466709","date":"2026-06-28","duration":3108,"distance":8.02,"hr":165,"rpe":0,"rounds":1,"notes":"Morning Run \u2014 Road to Hyrox week 2 - 8km milestone! 4/9 training complete","exercises":[],"stations":[],"type":"long_run","maxhr":174},{"id":"sv19104244587","date":"2026-06-29","duration":2596,"distance":0.0,"hr":112,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":154},{"id":"sv19129470184","date":"2026-07-01","duration":2472,"distance":0.0,"hr":118,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":165},{"id":"sv19142542475","date":"2026-07-02","duration":1976,"distance":5.02,"hr":165,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":174},{"id":"sv19158091890","date":"2026-07-03","duration":2852,"distance":0.0,"hr":103,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":140},{"id":"sv19182460084","date":"2026-07-05","duration":1574,"distance":4.02,"hr":159,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":168},{"id":"sv19250539471","date":"2026-07-10","duration":1444,"distance":4.02,"hr":174,"rpe":0,"rounds":1,"notes":"Lunch Run","exercises":[],"stations":[],"type":"speed_run","maxhr":184},{"id":"sv19287237216","date":"2026-07-13","duration":1508,"distance":4.02,"hr":163,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":173},{"id":"sv19317972319","date":"2026-07-14","duration":2207,"distance":0.0,"hr":120,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":175},{"id":"sv19328623811","date":"2026-07-16","duration":2167,"distance":0.0,"hr":123,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":160},{"id":"sv19342814073","date":"2026-07-17","duration":1765,"distance":5.02,"hr":174,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":182},{"id":"sv19354451832","date":"2026-07-18","duration":1598,"distance":0.0,"hr":146,"rpe":0,"rounds":4,"notes":"Morning Hyrox HIIT \u2014 250m ski / 20m burpee broad jump / 250m row / 10x6kg wall balls / 60m farmers carry x4 sets","exercises":[],"stations":[{"name":"SkiErg","amount":"250 m","load":"","time":""},{"name":"Burpee broad jump","amount":"20 m","load":"","time":""},{"name":"Row","amount":"250 m","load":"","time":""},{"name":"Wall balls","amount":"10 reps","load":"6","time":""},{"name":"Farmers carry","amount":"60 m","load":"","time":""}],"type":"hyrox_hiit","maxhr":171},{"id":"sv19371111044","date":"2026-07-19","duration":1793,"distance":5.01,"hr":168,"rpe":0,"rounds":1,"notes":"Post KFC lunch run \u2014 Post-KFC penance","exercises":[],"stations":[],"type":"speed_run","maxhr":180},{"id":"sv19383077045","date":"2026-07-20","duration":2504,"distance":0.0,"hr":105,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":181},{"id":"sv19394237592","date":"2026-07-21","duration":2034,"distance":0.0,"hr":148,"rpe":0,"rounds":1,"notes":"Morning Hyrox training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":171},{"id":"sv19409781011","date":"2026-07-22","duration":2352,"distance":0.0,"hr":112,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":158},{"id":"sv19440127857","date":"2026-07-24","duration":1882,"distance":5.51,"hr":175,"rpe":0,"rounds":1,"notes":"Lunch Run \u2014 Another day, another 5k PB","exercises":[],"stations":[],"type":"speed_run","maxhr":188},{"id":"sv19478130745","date":"2026-07-27","duration":1917,"distance":4.25,"hr":135,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":144},{"id":"sv19508423753","date":"2026-07-29","duration":2118,"distance":0.0,"hr":151,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":174},{"id":"sv19520774988","date":"2026-07-30","duration":2343,"distance":0.0,"hr":118,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":155},{"id":"sv19537469619","date":"2026-07-31","duration":2598,"distance":6.35,"hr":157,"rpe":0,"rounds":1,"notes":"Lunch Run","exercises":[],"stations":[],"type":"long_run","maxhr":171},{"id":"sv19576192715","date":"2026-08-03","duration":2797,"distance":0.0,"hr":123,"rpe":0,"rounds":1,"notes":"Morning weights training","exercises":[],"stations":[],"type":"full_lift","maxhr":163},{"id":"sv19588151990","date":"2026-08-04","duration":2413,"distance":3.0,"hr":135,"rpe":0,"rounds":1,"notes":"Morning zone 2 training","exercises":[],"stations":[],"type":"long_run","maxhr":147},{"id":"sv19604262103","date":"2026-08-05","duration":2998,"distance":0.0,"hr":154,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":179},{"id":"sv19618743124","date":"2026-08-06","duration":2425,"distance":0.0,"hr":122,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":162},{"id":"sv19632597491","date":"2026-08-07","duration":2810,"distance":7.02,"hr":150,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"long_run","maxhr":162},{"id":"sv19645825863","date":"2026-08-08","duration":1503,"distance":0.0,"hr":147,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":169},{"id":"sv19660558574","date":"2026-08-09","duration":2671,"distance":0.0,"hr":116,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":163},{"id":"sv19686802207","date":"2026-08-11","duration":1720,"distance":5.01,"hr":172,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":188},{"id":"sv19702731702","date":"2026-08-12","duration":1416,"distance":0.0,"hr":167,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":181}];
+
 var KEY="hybridrockstars.v1", SKEY="hybridrockstars.settings";
 
 /* ======================= STATE ======================= */
-var DB=[], SET={race:"",plan:DEFAULT_PLAN.slice()}, editId=null, curType="speed_run", filter="all", charts={};
+function defSet(){ return {race:"2026-12-13", nando:"2026-12-31", plan:DEFAULT_PLAN.slice(), seeded:false}; }
+var DB=[], SET=defSet(), editId=null, curType="speed_run", filter="all", charts={};
 
 function load(){
+  var fresh=false;
   try{ DB = JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ DB=[]; }
   if(!Array.isArray(DB)) DB=[];
   DB.forEach(function(e){ if(ALIAS[e.type]) e.type=ALIAS[e.type]; });
-  try{ SET = Object.assign({race:"",plan:DEFAULT_PLAN.slice()}, JSON.parse(localStorage.getItem(SKEY)||"{}")); }catch(e){ SET={race:"",plan:DEFAULT_PLAN.slice()}; }
+  try{ SET = Object.assign(defSet(), JSON.parse(localStorage.getItem(SKEY)||"{}")); }catch(e){ SET=defSet(); }
   if(!Array.isArray(SET.plan)||SET.plan.length!==7) SET.plan=DEFAULT_PLAN.slice();
   SET.plan=SET.plan.map(function(k){ return ALIAS[k]||k; });
+  // first run on a new device: load the Strava back-catalogue
+  if(!DB.length && !SET.seeded && typeof SEED!=="undefined"){
+    DB=SEED.map(function(e){ return JSON.parse(JSON.stringify(e)); });
+    SET.seeded=true; fresh=true;
+  }
+  if(fresh) save();
 }
+function daysTo(ds){ if(!ds) return null; return Math.ceil((parseD(ds)-new Date().setHours(0,0,0,0))/86400000); }
 function save(){ localStorage.setItem(KEY, JSON.stringify(DB)); localStorage.setItem(SKEY, JSON.stringify(SET)); }
 
 /* ======================= HELPERS ======================= */
@@ -712,7 +763,7 @@ function recalc(){
 function resetForm(){
   editId=null;
   document.getElementById("f-date").value=today();
-  ["f-dur","f-dist","f-hr","f-rpe","f-rounds","f-notes"].forEach(function(id){ document.getElementById(id).value=""; });
+  ["f-dur","f-dist","f-hr","f-maxhr","f-rpe","f-rounds","f-notes"].forEach(function(id){ document.getElementById(id).value=""; });
   document.getElementById("exrows").innerHTML="";
   document.getElementById("strows").innerHTML="";
   document.getElementById("cancelEdit").style.display="none";
@@ -726,6 +777,7 @@ function saveEntry(){
     duration: toSec(document.getElementById("f-dur").value),
     distance: num(document.getElementById("f-dist").value),
     hr: num(document.getElementById("f-hr").value),
+    maxhr: num(document.getElementById("f-maxhr").value),
     rpe: num(document.getElementById("f-rpe").value),
     rounds: num(document.getElementById("f-rounds").value)||1,
     notes: document.getElementById("f-notes").value.trim(),
@@ -744,6 +796,7 @@ function editEntry(id){
   document.getElementById("f-dur").value=e.duration?fmt(e.duration):"";
   document.getElementById("f-dist").value=e.distance||"";
   document.getElementById("f-hr").value=e.hr||"";
+  document.getElementById("f-maxhr").value=e.maxhr||"";
   document.getElementById("f-rpe").value=e.rpe||"";
   document.getElementById("f-rounds").value=e.rounds||"";
   document.getElementById("f-notes").value=e.notes||"";
@@ -774,10 +827,17 @@ function renderKpis(){
   if((wks[iso(cur)]||0) < 4) cur.setDate(cur.getDate()-7);
   while((wks[iso(cur)]||0) >= 4){ streak++; cur.setDate(cur.getDate()-7); if(streak>300) break; }
 
-  var race="—", rsub="Set a race date";
-  if(SET.race){
-    var days=Math.ceil((parseD(SET.race)-new Date().setHours(0,0,0,0))/86400000);
-    race=days>=0?days:"—"; rsub=days>=0?Math.floor(days/7)+" weeks to go":"Race day passed";
+  var race="—", rsub="Set a race date", rd=daysTo(SET.race);
+  if(rd!==null){ race=rd>=0?rd:"—"; rsub=rd>=0?Math.floor(rd/7)+" weeks to go":"Race day passed"; }
+  var nan="—", nsub="Set a deadline", nd=daysTo(SET.nando);
+  if(nd!==null){ nan=nd>=0?nd:"—"; nsub=nd>=0?"days left to beat Nando":"Time's up"; }
+
+  var cut=iso(new Date(Date.now()-30*86400000));
+  var recent=DB.filter(function(e){ return e.hr>0 && e.date>=cut; });
+  var hrAvg="—", hrSub="No HR data in last 30 days", hrCol="var(--cyan)";
+  if(recent.length){
+    var m=Math.round(recent.reduce(function(a,e){ return a+e.hr; },0)/recent.length);
+    var z=zoneOf(m); hrAvg=m; hrCol=z.color; hrSub=z.n+" "+z.label+" · "+recent.length+" sessions";
   }
   var cards=[
     {l:"This week",      v:thisWeek.length, s:"of "+target+" planned"+(target-thisWeek.length>0?" · "+(target-thisWeek.length)+" to go":" · target hit"), c:"var(--lime)",   i:"calendar"},
@@ -786,7 +846,9 @@ function renderKpis(){
     {l:"Total distance", v:km,     d:0, u:"km", s:runs.length+" runs",         c:"var(--mag)",    i:"trend"},
     {l:"Tonnage moved",  v:ton/1000,d:1,u:"t",  s:"across all lifting",        c:"var(--amber)",  i:"scale"},
     {l:"Big weeks",      v:streak,           s:"in a row at 4+ sessions",      c:"var(--green)",  i:"spark"},
-    {l:"Days to race",   v:race, raw:true,    s:rsub,                          c:"#ffffff",       i:"flag"}
+    {l:"Days to race",   v:race, raw:true,    s:rsub,                          c:"#ffffff",       i:"flag"},
+    {l:"Beat Nando",     v:nan,  raw:true,    s:nsub,                          c:"var(--mag)",    i:"finger"},
+    {l:"Avg HR (30d)",   v:hrAvg,raw:true,    s:hrSub,                         c:hrCol,           i:"spark"}
   ];
   document.getElementById("kpis").innerHTML=cards.map(function(c){
     return '<div class="card kpi" style="--accent:'+c.c+'"><div class="khd">'+ic(c.i,14)+'<div class="lbl">'+c.l+'</div></div>'+
@@ -817,16 +879,95 @@ function renderWeek(){
     var d=new Date(mon); d.setDate(mon.getDate()+i); var ds=iso(d);
     var k=SET.plan[i], t=k?TYPES[k]:null;
     var logged=DB.filter(function(e){ return e.date===ds; });
-    var cls="day"+(ds===tod?" today":"")+(logged.length?" done":"")+(k?"":" rest");
+    var cls="day"+(ds===tod?" today":"")+(logged.length?" done":"")+(k?"":" rest")+(armed===i?" armed":"");
     var detail = logged.length
-      ? logged.map(function(e){ return esc(ti(e).label)+(e.distance?" · "+e.distance+" km":"")+(e.duration?" · "+fmt(e.duration):""); }).join("<br>")
-      : (DAYNOTE[i]||(t?t.desc:"Recovery"));
-    h+='<div class="'+cls+'">'+(logged.length?'<div class="tick">'+ic("check",11)+'</div>':'')+
-       '<div class="dn">'+DAYS[i].toUpperCase()+' '+d.getDate()+'</div>'+
+      ? logged.map(function(e){
+          var ty=ti(e);
+          return '<div class="sess" draggable="true" data-id="'+e.id+'" title="Drag to another day to move this session">'+
+            '<b style="color:'+ty.color+'">'+esc(ty.label)+'</b>'+
+            (e.distance?e.distance+" km · ":"")+(e.duration?fmt(e.duration):"")+(e.hr?" · "+e.hr+" bpm":"")+'</div>';
+        }).join("")
+      : '<span>'+(DAYNOTE[i]||(t?t.desc:"Recovery"))+'</span>';
+    h+='<div class="'+cls+'" draggable="true" data-i="'+i+'" data-date="'+ds+'">'+
+       '<div class="dhead"><span class="dn">'+DAYS[i].toUpperCase()+' '+d.getDate()+'</span>'+
+         '<span class="dact"><span class="grip" title="Drag to swap this day’s session">'+ic("grip",13)+'</span>'+
+         (logged.length?'<span class="tick">'+ic("check",11)+'</span>':'')+'</span></div>'+
        '<div class="dt" style="color:'+(t?t.color:"var(--dim)")+'">'+(t?ic(t.icon,13):ic("moon",13))+'<span>'+(t?t.label:"Rest")+'</span></div>'+
        '<div class="dd">'+detail+'</div></div>';
   }
   document.getElementById("week").innerHTML=h;
+  document.getElementById("wkhint").innerHTML=ic("swap",13)+
+    "Drag a day to swap the planned session · drag a logged session onto another day to move it · click a session to edit";
+  wireWeekDnD();
+}
+
+/* ======================= DRAG & DROP ======================= */
+var dragDay=null, dragSess=null, armed=null;
+
+function swapDays(a,b){
+  if(a===b||a==null||b==null) return;
+  var t=SET.plan[a]; SET.plan[a]=SET.plan[b]; SET.plan[b]=t;
+  save(); renderWeek(); renderPlan(); renderKpis();
+  toast(DAYS[a]+" ⇄ "+DAYS[b]);
+}
+function moveSession(id,newDate){
+  var e=null; for(var i=0;i<DB.length;i++) if(DB[i].id===id) e=DB[i];
+  if(!e||e.date===newDate) return;
+  var old=e.date; e.date=newDate; save(); renderDash();
+  toast(ti(e).label+": "+shortD(old)+" → "+shortD(newDate));
+}
+function wireWeekDnD(){
+  var days=document.querySelectorAll("#week .day");
+  Array.prototype.forEach.call(days,function(el){
+    var idx=+el.dataset.i, date=el.dataset.date;
+
+    el.addEventListener("dragstart",function(ev){
+      if(dragSess) return;                      // a session chip is being dragged instead
+      dragDay=idx; armed=null;
+      el.classList.add("dragging");
+      ev.dataTransfer.effectAllowed="move";
+      try{ ev.dataTransfer.setData("text/plain","day:"+idx); }catch(e){}
+    });
+    el.addEventListener("dragend",function(){ dragDay=null; el.classList.remove("dragging"); clearOver(); });
+    el.addEventListener("dragover",function(ev){
+      if(dragDay===null&&!dragSess) return;
+      if(dragDay===idx) return;
+      ev.preventDefault(); ev.dataTransfer.dropEffect="move"; el.classList.add("over");
+    });
+    el.addEventListener("dragleave",function(){ el.classList.remove("over"); });
+    el.addEventListener("drop",function(ev){
+      ev.preventDefault(); ev.stopPropagation(); el.classList.remove("over");
+      if(dragSess){ var s=dragSess; dragSess=null; moveSession(s,date); }
+      else if(dragDay!==null && dragDay!==idx){ var f=dragDay; dragDay=null; swapDays(f,idx); }
+    });
+
+    // tap-to-swap (touch / no-drag fallback)
+    el.querySelector(".grip").addEventListener("click",function(ev){
+      ev.stopPropagation();
+      if(armed===idx){ armed=null; renderWeek(); return; }
+      if(armed===null){ armed=idx; renderWeek(); toast("Now tap the day to swap with"); }
+      else { var f=armed; armed=null; swapDays(f,idx); }
+    });
+    el.addEventListener("click",function(){
+      if(armed!==null&&armed!==idx){ var f=armed; armed=null; swapDays(f,idx); }
+    });
+
+    // session chips
+    Array.prototype.forEach.call(el.querySelectorAll(".sess"),function(s){
+      s.addEventListener("dragstart",function(ev){
+        ev.stopPropagation();
+        dragSess=s.dataset.id; dragDay=null; s.classList.add("dragging");
+        ev.dataTransfer.effectAllowed="move";
+        try{ ev.dataTransfer.setData("text/plain","sess:"+s.dataset.id); }catch(e){}
+      });
+      s.addEventListener("dragend",function(){ dragSess=null; s.classList.remove("dragging"); clearOver(); });
+      s.addEventListener("click",function(ev){ ev.stopPropagation(); editEntry(s.dataset.id); });
+    });
+  });
+}
+function clearOver(){
+  var o=document.querySelectorAll(".over");
+  for(var i=0;i<o.length;i++) o[i].classList.remove("over");
 }
 
 var CHARTDEFS=[
@@ -835,8 +976,25 @@ var CHARTDEFS=[
   {id:"c-km",   t:"Weekly run distance",  h:"Kilometres per week, split by run type",           i:"route",     c:"var(--mag)"},
   {id:"c-stat", t:"HYROX station times",  h:"Per-station splits inside your circuits",          i:"flame",     c:"var(--violet)"},
   {id:"c-ton",  t:"Strength tonnage",     h:"Total kg moved per session (sets × reps × weight)",i:"dumbbell",  c:"var(--amber)"},
-  {id:"c-cons", t:"Consistency",          h:"Sessions completed vs weekly target",              i:"target",    c:"var(--green)"}
+  {id:"c-cons", t:"Consistency",          h:"Sessions completed vs weekly target",              i:"target",    c:"var(--green)"},
+  {id:"c-hr",   t:"Heart rate trend",     h:"Average HR per session, with your Strava zones shaded", i:"spark",c:"var(--mag)", tall:1},
+  {id:"c-zone", t:"Zone mix",             h:"Where your sessions actually land, by average HR",  i:"target",    c:"var(--cyan)", tall:1}
 ];
+/* shades HR zone bands behind the trend chart */
+var zoneBands={ id:"zoneBands", beforeDatasetsDraw:function(c){
+  var y=c.scales.y, a=c.chartArea, ctx=c.ctx; if(!y||!a) return;
+  ctx.save();
+  HRZ.forEach(function(z){
+    var top=y.getPixelForValue(Math.min(z.max,y.max)), bot=y.getPixelForValue(Math.max(z.min,y.min));
+    if(bot<a.top||top>a.bottom) return;
+    top=Math.max(top,a.top); bot=Math.min(bot,a.bottom);
+    ctx.fillStyle=z.color; ctx.globalAlpha=.07;
+    ctx.fillRect(a.left,top,a.right-a.left,bot-top);
+    ctx.globalAlpha=.55; ctx.fillStyle=z.color; ctx.font="700 9px Inter, sans-serif"; ctx.textBaseline="top";
+    if(bot-top>13) ctx.fillText(z.n+" "+z.label, a.left+6, top+3);
+  });
+  ctx.restore();
+}};
 function buildChartGrid(){
   document.getElementById("chartgrid").innerHTML=CHARTDEFS.map(function(d){
     return '<div class="card"><h3 style="--ac:'+d.c+'">'+ic(d.i,15)+d.t+'</h3><div class="hint">'+d.h+'</div>'+
@@ -954,6 +1112,43 @@ function chartConsistency(){
   ]},options:o});
 }
 
+function chartHR(){
+  clearEmpty("c-hr");
+  var hs=DB.filter(function(e){ return e.hr>0; }).sort(function(a,b){ return a.date<b.date?-1:1; });
+  if(!hs.length) return noData("c-hr","No heart-rate data on these sessions yet");
+  var labels=hs.map(function(e){ return shortD(e.date); });
+  var ds=Object.keys(CATS).filter(function(c){ return hs.some(function(e){ return cat(e)===c; }); }).map(function(c){
+    return lineDS(CATS[c].label, hs.map(function(e){ return cat(e)===c?Math.round(e.hr):null; }), CATS[c].color);
+  });
+  var mx=hs.filter(function(e){ return e.maxhr>0; });
+  if(mx.length){
+    var d=lineDS("Max HR", hs.map(function(e){ return e.maxhr>0?e.maxhr:null; }), "#ffffff");
+    d.borderDash=[5,4]; d.borderWidth=1.4; d.pointRadius=0; d.tension=.3; ds.push(d);
+  }
+  var o=baseOpts("bpm",function(v){ return Math.round(v)+" bpm"; });
+  o.scales.y.suggestedMin=95; o.scales.y.suggestedMax=195;
+  o.plugins.tooltip.callbacks.label=function(c){
+    var z=zoneOf(c.parsed.y);
+    return " "+c.dataset.label+": "+Math.round(c.parsed.y)+" bpm"+(z&&c.dataset.label!=="Max HR"?"  ("+z.n+" "+z.label+")":"");
+  };
+  mk("c-hr",{type:"line",data:{labels:labels,datasets:ds},options:o,plugins:[zoneBands]});
+}
+function chartZone(){
+  clearEmpty("c-zone");
+  var hs=DB.filter(function(e){ return e.hr>0; });
+  if(!hs.length) return noData("c-zone","No heart-rate data yet");
+  var counts=HRZ.map(function(z){ return hs.filter(function(e){ return zoneOf(e.hr)===z; }).length; });
+  mk("c-zone",{type:"doughnut",
+    data:{labels:HRZ.map(function(z){ return z.n+" · "+z.label; }),
+      datasets:[{data:counts,backgroundColor:HRZ.map(function(z){ return z.color; }),borderColor:"#121216",borderWidth:3,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"58%",animation:{duration:700},
+      plugins:{
+        legend:{position:"right",labels:{color:"#8b8b96",boxWidth:9,boxHeight:9,usePointStyle:true,pointStyle:"circle",font:{size:11,weight:"600"},padding:11}},
+        tooltip:{backgroundColor:"rgba(17,17,22,.96)",borderColor:"#3a3a46",borderWidth:1,titleColor:"#f2f2f4",bodyColor:"#c9c9d2",padding:12,cornerRadius:10,
+          callbacks:{label:function(c){ var t=counts.reduce(function(a,b){return a+b;},0);
+            return " "+c.parsed+" session"+(c.parsed===1?"":"s")+" · "+Math.round(c.parsed/t*100)+"%"; }}}
+      }}});
+}
 function renderPBs(){
   var out=[];
   function best(list,val,label,fmtv,icon,color){
@@ -983,6 +1178,11 @@ function renderPBs(){
     : '<div class="empty" style="grid-column:1/-1"><b>No PBs yet</b>They appear here as you log sessions</div>';
 }
 
+function hrCell(hr){
+  if(!hr) return "—";
+  var z=zoneOf(hr);
+  return '<span style="color:'+z.color+'">'+hr+'</span> <span style="font-size:9.5px;font-weight:800;color:'+z.color+';opacity:.75">'+z.n+'</span>';
+}
 function rowHtml(e,withActions){
   var t=ti(e), pace=(e.distance>0&&e.duration>0)?fmtPace(e.duration/e.distance)+" /km":"—", detail;
   if(cat(e)==="lift"&&tonnage(e)>0) detail=Math.round(tonnage(e)).toLocaleString()+" kg · "+(e.exercises||[]).length+" ex";
@@ -994,13 +1194,14 @@ function rowHtml(e,withActions){
     '<td class="k mono">'+(e.distance?e.distance.toFixed(2)+" km":"—")+'</td>'+
     '<td class="k mono">'+fmt(e.duration)+'</td>'+
     '<td class="mono">'+pace+'</td>'+
-    '<td class="mono">'+(e.hr||"—")+'</td>'+
+    '<td class="mono">'+hrCell(e.hr)+'</td>'+
+    '<td class="mono" style="color:var(--dim)">'+(e.maxhr||"—")+'</td>'+
     '<td class="mono">'+(e.rpe||"—")+'</td>'+
     '<td>'+detail+'</td>'+
     (withActions?'<td style="text-align:right;white-space:nowrap"><button class="icon-btn" style="margin-right:5px" onclick="editEntry(\''+e.id+'\')">Edit</button><button class="icon-btn dl" onclick="delEntry(\''+e.id+'\')">Del</button></td>':'')+
     '</tr>';
 }
-var HEAD='<thead><tr><th>Date</th><th>Type</th><th>Dist</th><th>Time</th><th>Pace</th><th>HR</th><th>RPE</th><th>Detail</th>';
+var HEAD='<thead><tr><th>Date</th><th>Type</th><th>Dist</th><th>Time</th><th>Pace</th><th>Avg HR</th><th>Max</th><th>RPE</th><th>Detail</th>';
 
 function renderRecent(){
   var r=sorted().slice(0,10);
@@ -1010,7 +1211,7 @@ function renderRecent(){
 }
 function renderDash(){
   renderKpis(); renderWeek(); renderPBs(); renderRecent();
-  chartPace(); chartLoad(); chartKm(); chartStations(); chartTonnage(); chartConsistency();
+  chartPace(); chartLoad(); chartKm(); chartStations(); chartTonnage(); chartConsistency(); chartHR(); chartZone();
 }
 
 /* ======================= HISTORY ======================= */
@@ -1042,15 +1243,20 @@ function renderPlan(){
   };
   document.getElementById("planedit").innerHTML=DAYS.map(function(d,i){
     var k=SET.plan[i], t=k?TYPES[k]:null;
-    return '<div class="planrow"><div class="pd">'+d.toUpperCase()+'</div>'+
+    return '<div class="planrow" draggable="true" data-i="'+i+'">'+
+      '<span class="grip" title="Drag to swap days">'+ic("grip",13)+'</span>'+
+      '<div class="pd">'+d.toUpperCase()+'</div>'+
       '<select class="inp" onchange="setDay('+i+',this.value)">'+opts(k)+'</select>'+
       '<div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:'+(t?t.color:"var(--dim)")+'">'+
       (t?ic(t.icon,14)+'<span>'+t.desc+'</span>':ic("moon",14)+'<span>Recovery</span>')+'</div></div>';
-  }).join("");
+  }).join("")+
+  '<div class="dndhint">'+ic("swap",13)+'Drag a row — or a day on the dashboard — to swap sessions between days</div>';
+  wirePlanDnD();
   var n={run:0,lift:0,hyrox:0,other:0,rest:0};
   SET.plan.forEach(function(k){ if(!k) n.rest++; else n[TYPES[k].cat]++; });
   document.getElementById("splitbadge").textContent=n.run+" run · "+n.lift+" lift · "+n.hyrox+" hyrox · "+n.rest+" rest";
   document.getElementById("racedate").value=SET.race||"";
+  document.getElementById("nandodate").value=SET.nando||"";
   document.getElementById("racefmt").innerHTML='<table class="tbl"><tbody>'+
     STATIONS.slice(1,9).map(function(s,i){
       return '<tr><td class="k mono" style="width:34px">'+(i+1)+'</td>'+
@@ -1059,15 +1265,40 @@ function renderPlan(){
     }).join("")+'</tbody></table><div class="hint" style="margin:12px 0 0">1 km run before every station · 8 km total running</div>';
   renderRaceInfo();
 }
+function wirePlanDnD(){
+  var rows=document.querySelectorAll("#planedit .planrow"), src=null;
+  Array.prototype.forEach.call(rows,function(el){
+    var idx=+el.dataset.i;
+    el.addEventListener("dragstart",function(ev){ src=idx; el.classList.add("dragging");
+      ev.dataTransfer.effectAllowed="move"; try{ ev.dataTransfer.setData("text/plain",""+idx); }catch(e){} });
+    el.addEventListener("dragend",function(){ src=null; el.classList.remove("dragging");
+      Array.prototype.forEach.call(rows,function(r){ r.classList.remove("over"); }); });
+    el.addEventListener("dragover",function(ev){ if(src===null||src===idx) return;
+      ev.preventDefault(); el.classList.add("over"); });
+    el.addEventListener("dragleave",function(){ el.classList.remove("over"); });
+    el.addEventListener("drop",function(ev){ ev.preventDefault(); el.classList.remove("over");
+      if(src!==null&&src!==idx){ var f=src; src=null; swapDays(f,idx); } });
+  });
+}
 function setDay(i,v){ SET.plan[i]=v||null; save(); renderPlan(); renderWeek(); renderKpis(); chartConsistency(); toast(DAYS[i]+" → "+(v?TYPES[v].label:"Rest")); }
 function resetPlan(){ SET.plan=DEFAULT_PLAN.slice(); save(); renderPlan(); renderWeek(); renderKpis(); chartConsistency(); toast("Split reset"); }
 function setRace(v){ SET.race=v; save(); renderRaceInfo(); renderKpis(); setBrand(); }
+function setNando(v){ SET.nando=v; save(); renderRaceInfo(); renderKpis(); }
+function goalCard(icon,color,title,ds,line){
+  var d=daysTo(ds);
+  return '<div class="pb" style="--pc:'+color+';padding:16px"><div class="n">'+ic(icon,13)+title+'</div>'+
+    '<div class="v" style="font-size:27px;color:'+color+'">'+(d===null?"—":d<0?"done":d+'<span style="font-size:13px;color:var(--muted);font-weight:600"> days</span>')+'</div>'+
+    '<div class="d" style="margin-top:6px;line-height:1.5">'+line+'</div></div>';
+}
 function renderRaceInfo(){
   var el=document.getElementById("raceinfo");
-  if(!SET.race){ el.textContent="No race date set yet."; return; }
-  var days=Math.ceil((parseD(SET.race)-new Date().setHours(0,0,0,0))/86400000), wks=Math.floor(days/7);
-  var phase = days<0?"Race complete": days<=14?"Taper / sharpen": wks<=6?"Race specific — compromised running, full sims": wks<=12?"Build — add rounds and stations":"Base — aerobic volume and strength";
-  el.innerHTML='<b style="color:var(--txt);font-size:24px;letter-spacing:-.03em">'+(days<0?"—":days+" days")+'</b><br>'+wks+' weeks · <span style="color:var(--lime)">'+phase+'</span>';
+  var rd=daysTo(SET.race), wks=rd===null?0:Math.floor(rd/7);
+  var phase = rd===null?"No date set": rd<0?"Race complete": rd<=14?"Taper / sharpen": wks<=6?"Race specific — compromised running, full sims": wks<=12?"Build — add rounds and stations":"Base — aerobic volume and strength";
+  var nd=daysTo(SET.nando);
+  el.innerHTML='<div class="pbgrid">'+
+    goalCard("flag","#d6ff3d","HYROX race day", SET.race, (SET.race?shortD(SET.race)+" · "+wks+" weeks<br><span style=\"color:var(--lime)\">"+phase+"</span>":"Set a date"))+
+    goalCard("finger","#ff4d7e","Beat Nando", SET.nando, (SET.nando?shortD(SET.nando)+(nd!==null&&nd>=0?" · "+Math.floor(nd/7)+" weeks":"")+"<br><span style=\"color:var(--mag)\">No excuses left</span>":"Set a date"))+
+    '</div>';
 }
 function setBrand(){ document.getElementById("brandsub").textContent = SET.race ? "RACE DAY · "+shortD(SET.race).toUpperCase() : "TRAINING DASHBOARD"; }
 
@@ -1093,7 +1324,7 @@ function importData(inp){
       arr=arr.map(normalise);
       var ids={}; DB.forEach(function(e){ ids[e.id]=1; });
       var added=0; arr.forEach(function(e){ if(!ids[e.id]){ DB.push(e); added++; } });
-      if(d.settings){ if(d.settings.race&&!SET.race) SET.race=d.settings.race;
+      if(d.settings){ if(d.settings.race) SET.race=d.settings.race; if(d.settings.nando) SET.nando=d.settings.nando;
         if(Array.isArray(d.settings.plan)&&d.settings.plan.length===7) SET.plan=d.settings.plan.map(function(k){return ALIAS[k]||k;}); }
       save(); renderDash(); renderPlan(); setBrand(); toast("Imported "+added+" session"+(added===1?"":"s"));
     }catch(e){ toast("Couldn't read that file",true); }
@@ -1106,7 +1337,7 @@ function normalise(o){
   return {
     id:o.id||uid(), date:o.date||today(), type:TYPES[t]?t:"other",
     duration: typeof o.duration==="number"?o.duration:toSec(o.duration),
-    distance:num(o.distance), hr:num(o.hr), rpe:num(o.rpe), rounds:num(o.rounds)||1,
+    distance:num(o.distance), hr:num(o.hr), maxhr:num(o.maxhr), rpe:num(o.rpe), rounds:num(o.rounds)||1,
     notes:o.notes||"",
     exercises:Array.isArray(o.exercises)?o.exercises:[],
     stations:Array.isArray(o.stations)?o.stations:[]
