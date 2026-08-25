@@ -2,8 +2,11 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#08080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hybrid Rockstars">
 <title>Hybrid Rockstars — HYROX Training</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -242,13 +245,108 @@ ul.tight b{color:var(--txt)}
 @media(max-width:900px){
   .charts{grid-template-columns:1fr}
   .chartbox,.chartbox.tall{height:236px}
-  .week{grid-template-columns:repeat(2,1fr)}
   .rows-ex,.rows-st{grid-template-columns:1fr 1fr;gap:6px}
   .rowitem{padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:11px;margin-bottom:10px}
   .rhd{display:none}
   .planrow{grid-template-columns:22px 40px 1fr;gap:8px}
-  #app{padding:16px 14px 80px}
+}
+
+/* ================= PHONE ================= */
+@media(max-width:700px){
+  html{-webkit-text-size-adjust:100%}
+  body{overscroll-behavior-y:contain}
+  #app{padding:calc(env(safe-area-inset-top) + 12px) 13px calc(env(safe-area-inset-bottom) + 92px)}
+
+  /* header collapses to a single compact line */
+  header.top{gap:10px;margin-bottom:14px}
+  .logo{width:38px;height:38px;border-radius:11px}
+  .brand h1{font-size:17px}
+  .brand small{font-size:9px;letter-spacing:.16em}
+  header.top .hbtn{padding:9px;border-radius:11px;font-size:0;gap:0}
+  header.top .hbtn svg{width:17px;height:17px}
+  header.top .hbtn.primary{font-size:13px;padding:9px 15px}
+  header.top .hbtn.primary svg{width:15px;height:15px}
+
+  /* tabs become a native-feeling bottom bar */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;margin:0;border-radius:0;
+    border:none;border-top:1px solid var(--line);background:rgba(11,11,14,.92);backdrop-filter:blur(20px) saturate(1.4);
+    padding:7px 6px calc(env(safe-area-inset-bottom) + 7px);gap:2px;overflow:visible;justify-content:space-around}
+  nav.tabs button{flex:1;flex-direction:column;gap:4px;padding:6px 2px;font-size:9.5px;font-weight:700;
+    letter-spacing:.01em;border-radius:11px;min-height:48px}
+  nav.tabs button svg{width:19px;height:19px}
+  nav.tabs button.on{background:transparent;color:var(--lime);font-weight:800}
+  nav.tabs button.on svg{filter:drop-shadow(0 0 8px rgba(214,255,61,.5))}
+
+  /* KPIs: two up, tighter */
+  .kpis{grid-template-columns:1fr 1fr;gap:9px}
+  .card{padding:15px;border-radius:15px}
+  .kpi .val{font-size:25px}
+  .kpi .lbl{font-size:9px;letter-spacing:.1em}
+  .kpi .sub{font-size:10.5px;margin-top:5px}
+  .kpi:hover{transform:none}
+
+  /* week strip: one row per day, scannable */
+  .week{grid-template-columns:1fr;gap:7px}
+  .day{min-height:0;flex-direction:row;align-items:center;gap:11px;padding:11px 12px;flex-wrap:wrap}
+  .day:hover{transform:none}
+  .dhead{flex:none;width:62px;flex-direction:column;align-items:flex-start;gap:3px}
+  .day .dn{font-size:10px}
+  .day .dt{flex:1;min-width:0;font-size:12.5px}
+  .day .dd{margin-top:0;flex-basis:100%;padding-left:73px}
+  .day.armed::after{position:static;margin-top:8px;flex-basis:100%;border-radius:6px}
+  .dact{position:absolute;top:10px;right:10px}
+  .grip{opacity:.6}
+  .ring{width:62px;height:62px}
+  .ring svg{width:62px;height:62px}
+
+  .chartbox,.chartbox.tall{height:215px}
+
+  /* tables reflow into cards — no more sideways scrolling */
+  .tblwrap{overflow:visible;margin:0;padding:0}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:11px 13px;margin-bottom:9px;position:relative}
+  .tbl tbody tr:hover td{background:none}
+  .tbl td{border:none;padding:3px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px}
+  .tbl td:empty{display:none}
+  .tbl td::before{content:attr(data-l);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800;flex:none}
+  .tbl td[data-l=""]::before{display:none}
+  .tbl td.c-type{padding-bottom:8px;margin-bottom:5px;border-bottom:1px solid var(--line)}
+  .tbl td.c-act{justify-content:flex-end;padding-top:9px;margin-top:5px;border-top:1px solid var(--line)}
+
+  /* forms: 16px stops iOS zooming on focus */
+  .inp,input,select,textarea{font-size:16px;padding:12px 13px;border-radius:12px}
+  label.f span{font-size:10px}
+  .form-grid{grid-template-columns:1fr 1fr;gap:11px}
+  .typegrid{grid-template-columns:1fr 1fr;gap:7px}
+  .type{padding:11px;min-height:60px}
+  .type b{font-size:12px}
+  .type i{font-size:10px}
+  .type:hover{transform:none}
+  .big{width:100%;padding:15px 20px;font-size:15px}
+  .actions{gap:9px}
+  .preset,.chip{padding:9px 14px;font-size:12.5px}
+  .addrow{padding:11px 0}
+  .rm{height:44px}
+  .calc{gap:18px;padding:13px 14px}
+  .calc div b{font-size:18px}
+
+  .pbgrid{grid-template-columns:1fr 1fr;gap:9px}
+  .pb:hover{transform:none}
+  .thumb{width:68px;height:68px}
+  .shotdrop{padding:20px 12px}
+  .filters{gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .chip{white-space:nowrap;flex:none}
   .gate-card h1{font-size:33px}
+  #gate{padding:20px}
+  .dndhint{font-size:10.5px;align-items:flex-start}
+  .toast{left:13px;right:13px;bottom:calc(env(safe-area-inset-bottom) + 78px);transform:translateY(120px)}
+  .toast.show{transform:translateY(0)}
+}
+@media(max-width:380px){
+  .kpis{grid-template-columns:1fr}
+  .typegrid,.form-grid,.pbgrid{grid-template-columns:1fr}
+  nav.tabs button{font-size:8.5px}
 }
 </style>
 </head>
@@ -473,6 +571,16 @@ ul.tight b{color:var(--txt)}
           <button class="big ghost" onclick="document.getElementById('bulk').value=schemaHelp()">Show schema</button>
         </div>
       </div>
+      <div class="card" id="healthcard" style="display:none">
+        <h3 style="--ac:var(--green)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 22l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>Apple Health</h3>
+        <div class="hint">Pulls workouts and heart rate straight off your watch. Nothing leaves the phone.</div>
+        <div class="actions">
+          <button class="big save" onclick="healthSync()" id="hkbtn">Sync Apple Health</button>
+          <button class="big ghost" onclick="healthSync(true)">Full re-scan</button>
+        </div>
+        <div id="hkout" style="margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6"></div>
+      </div>
+
       <div class="card">
         <h3 style="--ac:var(--mag)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Backup &amp; reset</h3>
         <div class="hint">Data lives in this browser only. Export regularly — clearing site data wipes it.</div>
@@ -486,6 +594,13 @@ ul.tight b{color:var(--txt)}
           <div>With heart rate<b id="d-hr">0</b></div>
           <div>First logged<b id="d-first">—</b></div>
           <div>Storage<b id="d-size">0 KB</b></div>
+        </div>
+        <div id="exportnag"></div>
+        <div class="sect" style="margin-top:18px">
+          <h4>Safety net</h4>
+          <div class="hint" style="margin-bottom:12px">If the log ever shrinks unexpectedly, the previous version is kept here automatically.</div>
+          <div id="bakinfo" style="font-size:12.5px;color:var(--muted);margin-bottom:12px"></div>
+          <button class="big ghost" onclick="restoreBackup()">Restore last snapshot</button>
         </div>
         <div class="sect" style="margin-top:18px">
           <h4>Repair</h4>
@@ -607,13 +722,13 @@ var DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 var DEFAULT_PLAN=[null,"speed_run","hyrox_hiit","upper_lift","long_run","hyrox_hiit","lower_lift"];
 var DAYNOTE=["Office day — walk, mobility, sleep","","","","Office day","",""];
 /* --- Strava back-catalogue, imported 12 Aug 2026 --- */
-var SEED=[{"id":"sv19056989219","date":"2026-04-05","duration":2743,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989224","date":"2026-04-08","duration":2806,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989229","date":"2026-04-11","duration":2318,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989220","date":"2026-04-13","duration":3211,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989218","date":"2026-04-15","duration":2234,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989175","date":"2026-04-18","duration":2941,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989221","date":"2026-04-19","duration":2458,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989180","date":"2026-04-22","duration":2753,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989182","date":"2026-04-26","duration":2974,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989222","date":"2026-04-27","duration":2276,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989225","date":"2026-04-29","duration":2844,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989164","date":"2026-05-01","duration":3582,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989165","date":"2026-05-03","duration":2242,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989226","date":"2026-05-04","duration":2188,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989169","date":"2026-05-08","duration":2752,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989172","date":"2026-05-11","duration":2921,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Lunch Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989173","date":"2026-05-12","duration":2693,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989167","date":"2026-05-15","duration":3370,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989170","date":"2026-05-17","duration":3087,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989171","date":"2026-05-30","duration":2352,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989166","date":"2026-06-01","duration":2080,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989160","date":"2026-06-03","duration":3329,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989093","date":"2026-06-05","duration":2915,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989091","date":"2026-06-07","duration":2194,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989089","date":"2026-06-08","duration":3040,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989094","date":"2026-06-12","duration":3034,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989092","date":"2026-06-14","duration":2077,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989103","date":"2026-06-15","duration":2962,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056988984","date":"2026-06-17","duration":2868,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989127","date":"2026-06-18","duration":1510,"distance":4.01,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056988980","date":"2026-06-19","duration":2620,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989099","date":"2026-06-20","duration":851,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":0},{"id":"sv19056988965","date":"2026-06-20","duration":1959,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989126","date":"2026-06-21","duration":1770,"distance":4.48,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056989088","date":"2026-06-22","duration":2516,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989123","date":"2026-06-23","duration":1774,"distance":4.44,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056988964","date":"2026-06-24","duration":2679,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989119","date":"2026-06-25","duration":1891,"distance":5.04,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19068228475","date":"2026-06-26","duration":3336,"distance":0.0,"hr":137,"rpe":0,"rounds":1,"notes":"Morning Weight Training + Hyrox HIIT \u2014 Road to Hyrox week 2","exercises":[],"stations":[],"type":"full_lift","maxhr":173},{"id":"sv19091466709","date":"2026-06-28","duration":3108,"distance":8.02,"hr":165,"rpe":0,"rounds":1,"notes":"Morning Run \u2014 Road to Hyrox week 2 - 8km milestone! 4/9 training complete","exercises":[],"stations":[],"type":"long_run","maxhr":174},{"id":"sv19104244587","date":"2026-06-29","duration":2596,"distance":0.0,"hr":112,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":154},{"id":"sv19129470184","date":"2026-07-01","duration":2472,"distance":0.0,"hr":118,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":165},{"id":"sv19142542475","date":"2026-07-02","duration":1976,"distance":5.02,"hr":165,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":174},{"id":"sv19158091890","date":"2026-07-03","duration":2852,"distance":0.0,"hr":103,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":140},{"id":"sv19182460084","date":"2026-07-05","duration":1574,"distance":4.02,"hr":159,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":168},{"id":"sv19250539471","date":"2026-07-10","duration":1444,"distance":4.02,"hr":174,"rpe":0,"rounds":1,"notes":"Lunch Run","exercises":[],"stations":[],"type":"speed_run","maxhr":184},{"id":"sv19287237216","date":"2026-07-13","duration":1508,"distance":4.02,"hr":163,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":173},{"id":"sv19317972319","date":"2026-07-14","duration":2207,"distance":0.0,"hr":120,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":175},{"id":"sv19328623811","date":"2026-07-16","duration":2167,"distance":0.0,"hr":123,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":160},{"id":"sv19342814073","date":"2026-07-17","duration":1765,"distance":5.02,"hr":174,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":182},{"id":"sv19354451832","date":"2026-07-18","duration":1598,"distance":0.0,"hr":146,"rpe":0,"rounds":4,"notes":"Morning Hyrox HIIT \u2014 250m ski / 20m burpee broad jump / 250m row / 10x6kg wall balls / 60m farmers carry x4 sets","exercises":[],"stations":[{"name":"SkiErg","amount":"250 m","load":"","time":""},{"name":"Burpee broad jump","amount":"20 m","load":"","time":""},{"name":"Row","amount":"250 m","load":"","time":""},{"name":"Wall balls","amount":"10 reps","load":"6","time":""},{"name":"Farmers carry","amount":"60 m","load":"","time":""}],"type":"hyrox_hiit","maxhr":171},{"id":"sv19371111044","date":"2026-07-19","duration":1793,"distance":5.01,"hr":168,"rpe":0,"rounds":1,"notes":"Post KFC lunch run \u2014 Post-KFC penance","exercises":[],"stations":[],"type":"speed_run","maxhr":180},{"id":"sv19383077045","date":"2026-07-20","duration":2504,"distance":0.0,"hr":105,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":181},{"id":"sv19394237592","date":"2026-07-21","duration":2034,"distance":0.0,"hr":148,"rpe":0,"rounds":1,"notes":"Morning Hyrox training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":171},{"id":"sv19409781011","date":"2026-07-22","duration":2352,"distance":0.0,"hr":112,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":158},{"id":"sv19440127857","date":"2026-07-24","duration":1882,"distance":5.51,"hr":175,"rpe":0,"rounds":1,"notes":"Lunch Run \u2014 Another day, another 5k PB","exercises":[],"stations":[],"type":"speed_run","maxhr":188},{"id":"sv19478130745","date":"2026-07-27","duration":1917,"distance":4.25,"hr":135,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":144},{"id":"sv19508423753","date":"2026-07-29","duration":2118,"distance":0.0,"hr":151,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":174},{"id":"sv19520774988","date":"2026-07-30","duration":2343,"distance":0.0,"hr":118,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":155},{"id":"sv19537469619","date":"2026-07-31","duration":2598,"distance":6.35,"hr":157,"rpe":0,"rounds":1,"notes":"Lunch Run","exercises":[],"stations":[],"type":"long_run","maxhr":171},{"id":"sv19576192715","date":"2026-08-03","duration":2797,"distance":0.0,"hr":123,"rpe":0,"rounds":1,"notes":"Morning weights training","exercises":[],"stations":[],"type":"full_lift","maxhr":163},{"id":"sv19588151990","date":"2026-08-04","duration":2413,"distance":3.0,"hr":135,"rpe":0,"rounds":1,"notes":"Morning zone 2 training","exercises":[],"stations":[],"type":"long_run","maxhr":147},{"id":"sv19604262103","date":"2026-08-05","duration":2998,"distance":0.0,"hr":154,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":179},{"id":"sv19618743124","date":"2026-08-06","duration":2425,"distance":0.0,"hr":122,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":162},{"id":"sv19632597491","date":"2026-08-07","duration":2810,"distance":7.02,"hr":150,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"long_run","maxhr":162},{"id":"sv19645825863","date":"2026-08-08","duration":1503,"distance":0.0,"hr":147,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":169},{"id":"sv19660558574","date":"2026-08-09","duration":2671,"distance":0.0,"hr":116,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":163},{"id":"sv19686802207","date":"2026-08-11","duration":1720,"distance":5.01,"hr":172,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":188},{"id":"sv19702731702","date":"2026-08-12","duration":1416,"distance":0.0,"hr":167,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":181}];
+var SEED=[{"id":"sv19056989219","date":"2026-04-05","duration":2743,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989224","date":"2026-04-08","duration":2806,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989229","date":"2026-04-11","duration":2318,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989220","date":"2026-04-13","duration":3211,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989218","date":"2026-04-15","duration":2234,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989175","date":"2026-04-18","duration":2941,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989221","date":"2026-04-19","duration":2458,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989180","date":"2026-04-22","duration":2753,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989182","date":"2026-04-26","duration":2974,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989222","date":"2026-04-27","duration":2276,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989225","date":"2026-04-29","duration":2844,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989164","date":"2026-05-01","duration":3582,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989165","date":"2026-05-03","duration":2242,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989226","date":"2026-05-04","duration":2188,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989169","date":"2026-05-08","duration":2752,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989172","date":"2026-05-11","duration":2921,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Lunch Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989173","date":"2026-05-12","duration":2693,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989167","date":"2026-05-15","duration":3370,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989170","date":"2026-05-17","duration":3087,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989171","date":"2026-05-30","duration":2352,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989166","date":"2026-06-01","duration":2080,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989160","date":"2026-06-03","duration":3329,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989093","date":"2026-06-05","duration":2915,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989091","date":"2026-06-07","duration":2194,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989089","date":"2026-06-08","duration":3040,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989094","date":"2026-06-12","duration":3034,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989092","date":"2026-06-14","duration":2077,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":0},{"id":"sv19056989103","date":"2026-06-15","duration":2962,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056988984","date":"2026-06-17","duration":2868,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989127","date":"2026-06-18","duration":1510,"distance":4.01,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056988980","date":"2026-06-19","duration":2620,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989099","date":"2026-06-20","duration":851,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":0},{"id":"sv19056988965","date":"2026-06-20","duration":1959,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989126","date":"2026-06-21","duration":1770,"distance":4.48,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056989088","date":"2026-06-22","duration":2516,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989123","date":"2026-06-23","duration":1774,"distance":4.44,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19056988964","date":"2026-06-24","duration":2679,"distance":0.0,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":0},{"id":"sv19056989119","date":"2026-06-25","duration":1891,"distance":5.04,"hr":0,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":0},{"id":"sv19068228475","date":"2026-06-26","duration":3336,"distance":0.0,"hr":137,"rpe":0,"rounds":1,"notes":"Morning Weight Training + Hyrox HIIT — Road to Hyrox week 2","exercises":[],"stations":[],"type":"full_lift","maxhr":173},{"id":"sv19091466709","date":"2026-06-28","duration":3108,"distance":8.02,"hr":165,"rpe":0,"rounds":1,"notes":"Morning Run — Road to Hyrox week 2 - 8km milestone! 4/9 training complete","exercises":[],"stations":[],"type":"long_run","maxhr":174},{"id":"sv19104244587","date":"2026-06-29","duration":2596,"distance":0.0,"hr":112,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":154},{"id":"sv19129470184","date":"2026-07-01","duration":2472,"distance":0.0,"hr":118,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":165},{"id":"sv19142542475","date":"2026-07-02","duration":1976,"distance":5.02,"hr":165,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":174},{"id":"sv19158091890","date":"2026-07-03","duration":2852,"distance":0.0,"hr":103,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":140},{"id":"sv19182460084","date":"2026-07-05","duration":1574,"distance":4.02,"hr":159,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":168},{"id":"sv19250539471","date":"2026-07-10","duration":1444,"distance":4.02,"hr":174,"rpe":0,"rounds":1,"notes":"Lunch Run","exercises":[],"stations":[],"type":"speed_run","maxhr":184},{"id":"sv19287237216","date":"2026-07-13","duration":1508,"distance":4.02,"hr":163,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":173},{"id":"sv19317972319","date":"2026-07-14","duration":2207,"distance":0.0,"hr":120,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":175},{"id":"sv19328623811","date":"2026-07-16","duration":2167,"distance":0.0,"hr":123,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":160},{"id":"sv19342814073","date":"2026-07-17","duration":1765,"distance":5.02,"hr":174,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":182},{"id":"sv19354451832","date":"2026-07-18","duration":1598,"distance":0.0,"hr":146,"rpe":0,"rounds":4,"notes":"Morning Hyrox HIIT — 250m ski / 20m burpee broad jump / 250m row / 10x6kg wall balls / 60m farmers carry x4 sets","exercises":[],"stations":[{"name":"SkiErg","amount":"250 m","load":"","time":""},{"name":"Burpee broad jump","amount":"20 m","load":"","time":""},{"name":"Row","amount":"250 m","load":"","time":""},{"name":"Wall balls","amount":"10 reps","load":"6","time":""},{"name":"Farmers carry","amount":"60 m","load":"","time":""}],"type":"hyrox_hiit","maxhr":171},{"id":"sv19371111044","date":"2026-07-19","duration":1793,"distance":5.01,"hr":168,"rpe":0,"rounds":1,"notes":"Post KFC lunch run — Post-KFC penance","exercises":[],"stations":[],"type":"speed_run","maxhr":180},{"id":"sv19383077045","date":"2026-07-20","duration":2504,"distance":0.0,"hr":105,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":181},{"id":"sv19394237592","date":"2026-07-21","duration":2034,"distance":0.0,"hr":148,"rpe":0,"rounds":1,"notes":"Morning Hyrox training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":171},{"id":"sv19409781011","date":"2026-07-22","duration":2352,"distance":0.0,"hr":112,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"full_lift","maxhr":158},{"id":"sv19440127857","date":"2026-07-24","duration":1882,"distance":5.51,"hr":175,"rpe":0,"rounds":1,"notes":"Lunch Run — Another day, another 5k PB","exercises":[],"stations":[],"type":"speed_run","maxhr":188},{"id":"sv19478130745","date":"2026-07-27","duration":1917,"distance":4.25,"hr":135,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":144},{"id":"sv19508423753","date":"2026-07-29","duration":2118,"distance":0.0,"hr":151,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":174},{"id":"sv19520774988","date":"2026-07-30","duration":2343,"distance":0.0,"hr":118,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":155},{"id":"sv19537469619","date":"2026-07-31","duration":2598,"distance":6.35,"hr":157,"rpe":0,"rounds":1,"notes":"Lunch Run","exercises":[],"stations":[],"type":"long_run","maxhr":171},{"id":"sv19576192715","date":"2026-08-03","duration":2797,"distance":0.0,"hr":123,"rpe":0,"rounds":1,"notes":"Morning weights training","exercises":[],"stations":[],"type":"full_lift","maxhr":163},{"id":"sv19588151990","date":"2026-08-04","duration":2413,"distance":3.0,"hr":135,"rpe":0,"rounds":1,"notes":"Morning zone 2 training","exercises":[],"stations":[],"type":"long_run","maxhr":147},{"id":"sv19604262103","date":"2026-08-05","duration":2998,"distance":0.0,"hr":154,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":179},{"id":"sv19618743124","date":"2026-08-06","duration":2425,"distance":0.0,"hr":122,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"upper_lift","maxhr":162},{"id":"sv19632597491","date":"2026-08-07","duration":2810,"distance":7.02,"hr":150,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"long_run","maxhr":162},{"id":"sv19645825863","date":"2026-08-08","duration":1503,"distance":0.0,"hr":147,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":169},{"id":"sv19660558574","date":"2026-08-09","duration":2671,"distance":0.0,"hr":116,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[],"type":"lower_lift","maxhr":163},{"id":"sv19686802207","date":"2026-08-11","duration":1720,"distance":5.01,"hr":172,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[],"type":"speed_run","maxhr":188},{"id":"sv19702731702","date":"2026-08-12","duration":1416,"distance":0.0,"hr":167,"rpe":0,"rounds":1,"notes":"Morning Hyrox Training","exercises":[],"stations":[],"type":"hyrox_hiit","maxhr":181},{"id":"sv19717388789","date":"2026-08-13","type":"upper_lift","duration":5733,"distance":0,"hr":107,"maxhr":150,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[]},{"id":"sv19730705543","date":"2026-08-14","type":"long_run","duration":3017,"distance":7.03,"hr":144,"maxhr":158,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[]},{"id":"sv19743742239","date":"2026-08-15","type":"hyrox_hiit","duration":1501,"distance":0,"hr":152,"maxhr":173,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[]},{"id":"sv19758520618","date":"2026-08-16","type":"lower_lift","duration":3945,"distance":0,"hr":109,"maxhr":160,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[]},{"id":"sv19784939660","date":"2026-08-18","type":"speed_run","duration":1660,"distance":5.01,"hr":171,"maxhr":192,"rpe":0,"rounds":1,"notes":"Morning Run — It’s PB season","exercises":[],"stations":[]},{"id":"sv19800008446","date":"2026-08-19","type":"full_lift","duration":2954,"distance":0,"hr":108,"maxhr":153,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[]},{"id":"sv19814856663","date":"2026-08-20","type":"hyrox_hiit","duration":1000,"distance":0,"hr":152,"maxhr":165,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[]},{"id":"sv19829027668","date":"2026-08-21","type":"long_run","duration":2952,"distance":7.1,"hr":141,"maxhr":152,"rpe":0,"rounds":1,"notes":"Morning Run","exercises":[],"stations":[]},{"id":"sv19842103954","date":"2026-08-22","type":"hyrox_hiit","duration":1622,"distance":0,"hr":157,"maxhr":175,"rpe":0,"rounds":1,"notes":"Morning HIIT","exercises":[],"stations":[]},{"id":"sv19857948344","date":"2026-08-23","type":"lower_lift","duration":3913,"distance":0,"hr":118,"maxhr":160,"rpe":0,"rounds":1,"notes":"Morning Weight Training","exercises":[],"stations":[]},{"id":"sv19884729311","date":"2026-08-25","type":"hyrox_hiit","duration":1581,"distance":0,"hr":155,"maxhr":173,"rpe":0,"rounds":1,"notes":"Morning Hyrox HIIT — Added lunges. Sled pull, burpee broad jump and wall ball to go","exercises":[],"stations":[]},{"id":"sv19899744357","date":"2026-08-26","type":"speed_run","duration":1634,"distance":5.01,"hr":175,"maxhr":191,"rpe":0,"rounds":1,"notes":"Morning Run — And another one","exercises":[],"stations":[]}];
 
-var KEY="hybridrockstars.v1", SKEY="hybridrockstars.settings";
+var KEY="hybridrockstars.v1", SKEY="hybridrockstars.settings", BKEY="hybridrockstars.backup";
 
 /* ======================= STATE ======================= */
-var SEEDVER=3;   // bump whenever SEED gains fields or rows — forces a one-off reconcile
-function defSet(){ return {race:"2026-12-13", nando:"2026-12-31", plan:DEFAULT_PLAN.slice(), seeded:false, seedver:0}; }
+var SEEDVER=6;   // bump whenever SEED gains fields or rows — forces a one-off reconcile
+function defSet(){ return {race:"2026-12-13", nando:"2026-12-31", plan:DEFAULT_PLAN.slice(), seeded:false, seedver:0, deleted:[], lastExport:"", hkLast:"" }; }
 
 /* Backfills imported sessions from SEED without clobbering anything you've edited.
    Only touches Strava rows (id starts "sv") and only fills fields that are empty. */
@@ -622,6 +737,7 @@ function reconcileSeed(force){
   var byId={}; SEED.forEach(function(s){ byId[s.id]=s; });
   var have={}; DB.forEach(function(e){ have[e.id]=1; });
   var n=0;
+  var gone={}; (SET.deleted||[]).forEach(function(id){ gone[id]=1; });
   DB.forEach(function(e){
     if(String(e.id).indexOf("sv")!==0) return;      // leave your own sessions alone
     var s=byId[e.id]; if(!s) return;
@@ -632,7 +748,7 @@ function reconcileSeed(force){
     });
   });
   SEED.forEach(function(s){                          // add any rows this browser never got
-    if(!have[s.id]){ DB.push(JSON.parse(JSON.stringify(s))); n++; }
+    if(!have[s.id] && !gone[s.id]){ DB.push(JSON.parse(JSON.stringify(s))); n++; }
   });
   if(force||n) save();
   return n;
@@ -660,6 +776,17 @@ function load(){
 function daysTo(ds){ if(!ds) return null; return Math.ceil((parseD(ds)-new Date().setHours(0,0,0,0))/86400000); }
 function save(){
   try{
+    // if the log is about to shrink, stash what's there first (images stripped to stay small)
+    var prev=localStorage.getItem(KEY);
+    if(prev){
+      try{
+        var p=JSON.parse(prev);
+        if(Array.isArray(p) && p.length > DB.length){
+          localStorage.setItem(BKEY, JSON.stringify({at:new Date().toISOString(), count:p.length,
+            data:p.map(function(e){ var c={}; for(var k in e) if(k!=="shots") c[k]=e[k]; return c; })}));
+        }
+      }catch(e){}
+    }
     localStorage.setItem(KEY, JSON.stringify(DB));
     localStorage.setItem(SKEY, JSON.stringify(SET));
     return true;
@@ -1056,7 +1183,11 @@ function editEntry(id){
 }
 function delEntry(id){
   if(!confirm("Delete this session?")) return;
-  DB=DB.filter(function(x){ return x.id!==id; }); save(); renderHist(); renderDash(); toast("Deleted",true);
+  DB=DB.filter(function(x){ return x.id!==id; });
+  if(String(id).indexOf("sv")===0 || String(id).indexOf("hk")===0){   // imported row — remember it so nothing resurrects it
+    SET.deleted=(SET.deleted||[]); if(SET.deleted.indexOf(id)<0) SET.deleted.push(id);
+  }
+  save(); renderHist(); renderDash(); toast("Deleted",true);
 }
 
 /* ======================= DASHBOARD ======================= */
@@ -1438,19 +1569,19 @@ function rowHtml(e,withActions){
   else detail=e.notes?esc(e.notes).slice(0,54):"—";
   if(e.shots&&e.shots.length) detail+=' <span class="camera" onclick="event.stopPropagation();viewSessionShot(\''+e.id+'\',0)" title="View screenshot">'+ic("grid",10)+e.shots.length+'</span>';
   return '<tr>'+
-    '<td class="k mono">'+shortD(e.date)+'</td>'+
-    '<td><span class="pill" style="background:'+t.color+'1f;color:'+t.color+'">'+ic(t.icon,12)+esc(t.label)+'</span></td>'+
-    '<td class="k mono">'+(e.distance?e.distance.toFixed(2)+" km":"—")+'</td>'+
-    '<td class="k mono">'+fmt(e.duration)+'</td>'+
-    '<td class="mono">'+pace+'</td>'+
-    '<td class="mono">'+hrCell(e.hr)+'</td>'+
-    '<td class="mono" style="color:var(--dim)">'+(e.maxhr||"—")+'</td>'+
-    '<td class="mono">'+(e.rpe||"—")+'</td>'+
-    '<td>'+detail+'</td>'+
-    (withActions?'<td style="text-align:right;white-space:nowrap"><button class="icon-btn" style="margin-right:5px" onclick="editEntry(\''+e.id+'\')">Edit</button><button class="icon-btn dl" onclick="delEntry(\''+e.id+'\')">Del</button></td>':'')+
+    '<td class="c-type" data-l=""><span class="pill" style="background:'+t.color+'1f;color:'+t.color+'">'+ic(t.icon,12)+esc(t.label)+'</span>'+
+      '<span class="k mono" style="font-size:11.5px">'+shortD(e.date)+'</span></td>'+
+    '<td class="k mono" data-l="Dist">'+(e.distance?e.distance.toFixed(2)+" km":"—")+'</td>'+
+    '<td class="k mono" data-l="Time">'+fmt(e.duration)+'</td>'+
+    '<td class="mono" data-l="Pace">'+pace+'</td>'+
+    '<td class="mono" data-l="Avg HR">'+hrCell(e.hr)+'</td>'+
+    '<td class="mono" data-l="Max" style="color:var(--dim)">'+(e.maxhr||"—")+'</td>'+
+    '<td class="mono" data-l="RPE">'+(e.rpe||"—")+'</td>'+
+    '<td data-l="Detail">'+detail+'</td>'+
+    (withActions?'<td class="c-act" data-l=""><button class="icon-btn" style="margin-right:6px" onclick="editEntry(\''+e.id+'\')">Edit</button><button class="icon-btn dl" onclick="delEntry(\''+e.id+'\')">Del</button></td>':'')+
     '</tr>';
 }
-var HEAD='<thead><tr><th>Date</th><th>Type</th><th>Dist</th><th>Time</th><th>Pace</th><th>Avg HR</th><th>Max</th><th>RPE</th><th>Detail</th>';
+var HEAD='<thead><tr><th>Session</th><th>Dist</th><th>Time</th><th>Pace</th><th>Avg HR</th><th>Max</th><th>RPE</th><th>Detail</th>';
 
 function renderRecent(){
   var r=sorted().slice(0,10);
@@ -1552,6 +1683,14 @@ function renderRaceInfo(){
 function setBrand(){ document.getElementById("brandsub").textContent = SET.race ? "RACE DAY · "+shortD(SET.race).toUpperCase() : "TRAINING DASHBOARD"; }
 
 /* ======================= DATA ======================= */
+function getBackup(){ try{ return JSON.parse(localStorage.getItem(BKEY)||"null"); }catch(e){ return null; } }
+function restoreBackup(){
+  var b=getBackup();
+  if(!b||!Array.isArray(b.data)) return toast("No snapshot stored",true);
+  if(!confirm("Restore the snapshot from "+shortD(b.at.slice(0,10))+"? It holds "+b.count+" sessions.\n\nAnything logged since — and any screenshots — will be replaced.")) return;
+  DB=b.data.map(normalise); save(); renderDash(); renderData();
+  toast("Restored "+DB.length+" sessions");
+}
 function repair(){
   var before=DB.filter(function(e){ return e.hr>0; }).length, n=DB.length;
   var fixed=reconcileSeed(true);
@@ -1569,11 +1708,30 @@ function renderData(){
   var kb=Math.round(JSON.stringify(DB).length/1024);
   var imgs=DB.reduce(function(a,e){ return a+((e.shots&&e.shots.length)||0); },0);
   document.getElementById("d-size").textContent=(kb>1024?(kb/1024).toFixed(1)+" MB":Math.max(1,kb)+" KB")+(imgs?" · "+imgs+" image"+(imgs===1?"":"s"):"");
+
+  var b=getBackup();
+  document.getElementById("bakinfo").innerHTML = b
+    ? "Snapshot from <b style=\"color:var(--txt)\">"+shortD(b.at.slice(0,10))+"</b> · "+b.count+" sessions"
+    : "<span style=\"color:var(--dim)\">No snapshot yet — one is taken automatically if the log ever shrinks.</span>";
+
+  var manual=DB.filter(function(e){ return String(e.id).indexOf("sv")!==0; }).length;
+  var days = SET.lastExport ? Math.floor((new Date().setHours(0,0,0,0)-parseD(SET.lastExport))/86400000) : null;
+  var nag="";
+  if(manual>0 && (days===null || days>=21)){
+    nag='<div class="note" style="margin-top:16px;background:rgba(255,77,126,.07);border-color:rgba(255,77,126,.28);color:#f3d3dc">'+
+      '<b style="color:var(--mag)">Back this up.</b> You have '+manual+' hand-logged session'+(manual===1?"":"s")+' that exist nowhere else — '+
+      (days===null?"you haven't exported yet.":"last export was "+days+" days ago.")+
+      ' Clearing site data in this browser would lose them. Hit Download backup and keep the file somewhere safe.</div>';
+  } else if(days!==null){
+    nag='<div class="hint" style="margin-top:16px">Last backup '+(days===0?"today":days+" day"+(days===1?"":"s")+" ago")+' · '+manual+' hand-logged session'+(manual===1?"":"s")+'</div>';
+  }
+  document.getElementById("exportnag").innerHTML=nag;
 }
 function exportData(){
   var blob=new Blob([JSON.stringify({exported:new Date().toISOString(),settings:SET,activities:DB},null,2)],{type:"application/json"});
   var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download="hybrid-rockstars-"+today()+".json"; a.click(); URL.revokeObjectURL(a.href);
+  SET.lastExport=today(); save(); if(document.getElementById("v-data").classList.contains("on")) renderData();
   toast("Backup downloaded");
 }
 function importData(inp){
@@ -1632,16 +1790,126 @@ function wipe(){
   DB=[]; save(); renderDash(); renderData(); toast("All data cleared",true);
 }
 
+/* ======================= APPLE HEALTH (iOS app build only) ======================= */
+/* Uses @capgo/capacitor-health. On the web this whole block stays dormant. */
+function hkPlugin(){
+  try{
+    if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+       && window.Capacitor.Plugins && window.Capacitor.Plugins.Health) return window.Capacitor.Plugins.Health;
+  }catch(e){}
+  return null;
+}
+/* HealthKit workoutType -> our session type */
+function hkMapType(wt,km){
+  var t=String(wt||"").toLowerCase();
+  if(t.indexOf("running")>=0 || t==="wheelchairrunpace")
+    return km>6.0 ? "long_run" : "speed_run";
+  if(t==="highintensityintervaltraining"||t==="crosstraining"||t==="bootcamp"||t==="functionalstrengthtraining"||t==="mixedcardio")
+    return "hyrox_hiit";
+  if(t==="traditionalstrengthtraining"||t==="strengthtraining"||t==="weightlifting"||t==="coretraining"||t==="benchpress"||t==="deadlift")
+    return "full_lift";
+  if(t==="rowing"||t==="rowingmachine"||t==="elliptical"||t==="stairclimbing"||t==="cycling"||t==="bikingstationary")
+    return "other";
+  if(t==="walking"||t==="hiking") return "__skip__";      // matches the Strava rule
+  return "other";
+}
+function hkOut(msg,col){ var el=document.getElementById("hkout"); if(el) el.innerHTML='<span style="color:'+(col||"var(--muted)")+'">'+msg+'</span>'; }
+
+async function healthSync(full){
+  var H=hkPlugin();
+  if(!H){ hkOut("Apple Health is only available in the iOS app build.","var(--mag)"); return; }
+  var btn=document.getElementById("hkbtn"); if(btn) btn.disabled=true;
+  try{
+    var avail=await H.isAvailable();
+    if(!avail||!avail.available){ hkOut("Health unavailable: "+((avail&&avail.reason)||"unknown"),"var(--mag)"); return; }
+
+    hkOut("Asking for permission…","var(--cyan)");
+    var auth=await H.requestAuthorization({ read:["workouts","heartRate","distance","calories"], write:[] });
+    var okRead=(auth&&auth.readAuthorized)||[];
+    if(okRead.indexOf("workouts")<0){
+      hkOut("Workout access was declined. Turn it on in Settings → Health → Data Access & Devices → Hybrid Rockstars.","var(--mag)");
+      return;
+    }
+
+    // only look at what's new unless a full re-scan was asked for
+    var since;
+    if(full||!SET.hkLast){
+      var earliest=DB.reduce(function(a,e){ return (!a||e.date<a)?e.date:a; }, null) || "2026-01-01";
+      since=new Date(parseD(earliest).getTime()-86400000);
+    } else since=new Date(parseD(SET.hkLast).getTime()-2*86400000);   // small overlap, ids de-dupe
+
+    hkOut("Reading workouts since "+shortD(iso(since))+"…","var(--cyan)");
+    var all=[], anchor=null, guard=0;
+    do{
+      var q={ startDate:since.toISOString(), endDate:new Date().toISOString(), limit:50, ascending:true };
+      if(anchor) q.anchor=anchor;
+      var res=await H.queryWorkouts(q);
+      var got=(res&&res.workouts)||[];
+      all=all.concat(got);
+      anchor=res&&res.anchor;
+    } while(anchor && got.length && ++guard<20);
+
+    if(!all.length){ hkOut("No new workouts in Apple Health.","var(--muted)"); SET.hkLast=today(); save(); return; }
+
+    var have={}; DB.forEach(function(e){ have[e.id]=1; });
+    var gone={}; (SET.deleted||[]).forEach(function(id){ gone[id]=1; });
+    var added=0, skipped=0, hrFound=0;
+
+    for(var i=0;i<all.length;i++){
+      var w=all[i];
+      var km=+(((w.totalDistance||0)/1000).toFixed(2));
+      var type=hkMapType(w.workoutType,km);
+      if(type==="__skip__"){ skipped++; continue; }
+      var id="hk"+(w.platformId||(w.startDate+"-"+w.workoutType));
+      if(have[id]||gone[id]){ skipped++; continue; }
+
+      var hr=0,maxhr=0;
+      try{
+        hkOut("Reading heart rate "+(i+1)+" of "+all.length+"…","var(--cyan)");
+        var hs=await H.readSamples({ dataType:"heartRate", startDate:w.startDate, endDate:w.endDate, limit:2000, ascending:true });
+        var s=(hs&&hs.samples)||[];
+        if(s.length){
+          var sum=0; for(var j=0;j<s.length;j++){ sum+=s[j].value; if(s[j].value>maxhr) maxhr=Math.round(s[j].value); }
+          hr=Math.round(sum/s.length); hrFound++;
+        }
+      }catch(e){}
+
+      DB.push({
+        id:id, date:iso(new Date(w.startDate)), type:type,
+        duration:Math.round(w.duration||0), distance:km,
+        hr:hr, maxhr:maxhr, rpe:0, rounds:1,
+        notes:(w.workoutType||"Workout")+(w.sourceName?" · "+w.sourceName:""),
+        exercises:[], stations:[], shots:[]
+      });
+      have[id]=1; added++;
+    }
+    SET.hkLast=today(); save(); renderDash(); renderData();
+    hkOut('<span style="color:var(--lime)">Synced '+added+' new session'+(added===1?"":"s")+'.</span> '+
+          hrFound+' with heart rate · '+skipped+' skipped (already logged or a walk).');
+    toast(added?"Added "+added+" from Apple Health":"Already up to date");
+  }catch(err){
+    hkOut("Sync failed: "+(err&&err.message||err),"var(--mag)");
+  }finally{
+    if(btn) btn.disabled=false;
+  }
+}
+function initHealthCard(){
+  var card=document.getElementById("healthcard"); if(!card) return;
+  if(!hkPlugin()) return;                       // stays hidden on the web
+  card.style.display="block";
+  hkOut(SET.hkLast ? "Last synced "+shortD(SET.hkLast) : "Not synced yet — tap Sync to connect.");
+}
+
 /* ======================= INIT ======================= */
 function init(){
   load();
   buildTabs(); buildChartGrid(); buildTypes();
-  document.getElementById("b-exp").innerHTML=ic("db",14)+"Export";
-  document.getElementById("b-imp").innerHTML=ic("layers",14)+"Import";
+  document.getElementById("b-exp").innerHTML=ic("db",14)+"<span>Export</span>";
+  document.getElementById("b-imp").innerHTML=ic("layers",14)+"<span>Import</span>";
   document.getElementById("b-new").innerHTML=ic("plus",15)+"Log session";
   document.getElementById("f-date").value=today();
   pickType(curType);
-  wireShotDrop(); renderThumbs(); afRefresh();
+  wireShotDrop(); renderThumbs(); afRefresh(); initHealthCard();
   renderPlan(); renderDash(); setBrand();
 }
 if(sessionStorage.getItem("hr_ok")==="1") unlock();
